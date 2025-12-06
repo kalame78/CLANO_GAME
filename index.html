@@ -1,108 +1,597 @@
 <!DOCTYPE html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>CLANO: Le Conseil de la Mecque</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              wood: {
-                800: '#3e2723',
-                900: '#1a100c',
-                lighter: '#5d4037',
-              },
-              clan: {
-                hashim: '#ef4444', // Red
-                umayya: '#3b82f6', // Blue
-                makhzum: '#22c55e', // Green
-                zuhra: '#eab308', // Yellow
-              }
-            },
-            fontFamily: {
-              serif: ['Cinzel', 'serif'],
-              sans: ['Lato', 'sans-serif'],
-            },
-            animation: {
-              'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-              'slam': 'slam 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both',
-              'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
-              'spin-slow': 'spin 12s linear infinite',
-              'float': 'float 3s ease-in-out infinite',
-            },
-            keyframes: {
-              slam: {
-                '0%': { transform: 'scale(3) translateZ(0)', opacity: '0' },
-                '100%': { transform: 'scale(1) translateZ(0)', opacity: '1' }
-              },
-              shake: {
-                '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
-                '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
-                '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
-                '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
-              },
-              'wheel-spin': {
-                 '0%': { transform: 'rotate(0deg)' },
-                 '100%': { transform: 'rotate(1080deg)' } // 3 full spins
-              },
-              float: {
-                '0%, 100%': { transform: 'translateY(0)' },
-                '50%': { transform: 'translateY(-10px)' },
-              }
-            }
-          }
-        }
-      }
-    </script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLANO - Sira Academy</title>
     <style>
-      body {
-        margin: 0;
-        overflow: hidden;
-        background-color: #0f0a08;
-        color: #f5f5f5;
-        font-family: 'Lato', sans-serif;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .war-table {
-        background-color: #1a100c;
-        background-image: url("https://www.transparenttextures.com/patterns/wood-pattern.png"), radial-gradient(circle at center, #3e2723 0%, #0f0a08 80%);
-        background-blend-mode: multiply;
-      }
-      /* Flip Card Utilities */
-      .perspective-1000 {
-        perspective: 1000px;
-      }
-      .preserve-3d {
-        transform-style: preserve-3d;
-      }
-      .backface-hidden {
-        backface-visibility: hidden;
-      }
-      .rotate-y-180 {
-        transform: rotateY(180deg);
-      }
+        /* --- CSS GLOBAL & THEME --- */
+        :root {
+            --bg-color: #0f0b0a; /* Noir chaud */
+            --wood-dark: #2c1e15;
+            --wood-light: #5d4037;
+            --gold: #daa520;
+            --gold-dim: #b8860b;
+            --text-main: #f5f5f5;
+            --red-hashim: #8b0000;
+            --blue-umayya: #191970;
+            --green-makhzum: #006400;
+            --yellow-zuhra: #bfa100;
+            --card-width: 70px;
+            --card-height: 100px;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif; /* Police élégante */
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #1a120e 0%, #000000 100%);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* --- DASHBOARD SIRA (ACCUEIL) --- */
+        #dashboard {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1e130c 0%, #000000 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease;
+        }
+        #dashboard.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sira-header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 20px;
+        }
+        .sira-title {
+            font-size: 3rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(218, 165, 32, 0.5);
+        }
+        .sira-subtitle {
+            font-style: italic;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--gold-dim);
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .module-tag {
+            background: var(--gold);
+            color: black;
+            padding: 5px 10px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        .start-btn {
+            background: linear-gradient(to bottom, var(--gold), var(--gold-dim));
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c1e15;
+            cursor: pointer;
+            margin-top: 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(218, 165, 32, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(218, 165, 32, 0.6);
+        }
+
+        /* --- PLATEAU DE JEU --- */
+        #game-board {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* ZONES JOUEURS */
+        .player-area {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s ease;
+        }
+        
+        .avatar-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            background: #222;
+            box-shadow: 0 0 15px rgba(0,0,0,0.8);
+            z-index: 10;
+        }
+        .player-name {
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: var(--gold);
+            text-shadow: 1px 1px 2px black;
+            background: rgba(0,0,0,0.6);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* Positions Desktop */
+        #player-top { top: 20px; left: 50%; transform: translateX(-50%); }
+        #player-left { top: 50%; left: 20px; transform: translateY(-50%); }
+        #player-right { top: 50%; right: 20px; transform: translateY(-50%); }
+        #player-user { bottom: 20px; left: 50%; transform: translateX(-50%); width: 80%; }
+
+        /* Les Mains de cartes */
+        .hand {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            height: 110px; /* Espace pour les cartes */
+        }
+        /* Pour les adversaires, cartes serrées */
+        .hand.opponent .card {
+            margin-left: -40px; /* Overlap */
+        }
+        .hand.opponent .card:first-child { margin-left: 0; }
+
+        /* CARTES */
+        .card {
+            width: var(--card-width);
+            height: var(--card-height);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.8rem;
+            cursor: default;
+            position: relative;
+            transition: transform 0.2s, margin 0.2s;
+            border: 4px solid white;
+        }
+        
+        /* Styles spécifiques des cartes */
+        .card[data-color="red"] { background: var(--red-hashim); border-color: var(--red-hashim); color: white; }
+        .card[data-color="blue"] { background: var(--blue-umayya); border-color: var(--blue-umayya); color: white; }
+        .card[data-color="green"] { background: var(--green-makhzum); border-color: var(--green-makhzum); color: white; }
+        .card[data-color="yellow"] { background: var(--yellow-zuhra); border-color: var(--yellow-zuhra); color: black; }
+        .card[data-color="special"] { background: #222; border-color: var(--gold); color: var(--gold); } /* Pacte */
+
+        .card.back {
+            background: repeating-linear-gradient(45deg, #2c1e15, #2c1e15 10px, #3e2b1f 10px, #3e2b1f 20px);
+            border: 2px solid var(--wood-light);
+        }
+        .card.back::after {
+            content: "✦";
+            font-size: 2rem;
+            color: var(--gold-dim);
+            opacity: 0.5;
+        }
+
+        /* Carte Jouable (User) */
+        #player-user .card {
+            cursor: pointer;
+            margin-left: -30px; /* Overlap user hand */
+            transition: transform 0.2s ease-out;
+        }
+        #player-user .card:hover {
+            transform: translateY(-20px) scale(1.1);
+            z-index: 100;
+        }
+
+        /* CENTRE DU JEU (TABLE) */
+        #center-table {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 30px;
+            background: rgba(255,255,255,0.02);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px dashed rgba(255,255,255,0.1);
+        }
+        .deck-pile, .discard-pile {
+            position: relative;
+            width: var(--card-width);
+            height: var(--card-height);
+        }
+        .label-pile {
+            position: absolute;
+            bottom: -25px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #aaa;
+            text-transform: uppercase;
+        }
+
+        /* --- POPUPS & ROUE --- */
+        #wheel-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s;
+        }
+        #wheel-overlay.active { opacity: 1; pointer-events: all; }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 30px;
+        }
+        #the-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid var(--gold);
+            background: conic-gradient(
+                #8b0000 0deg 120deg, 
+                #222 120deg 240deg, 
+                #DAA520 240deg 360deg
+            );
+            box-shadow: 0 0 50px rgba(218, 165, 32, 0.4);
+            position: relative;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -20px; left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid white;
+            z-index: 2010;
+        }
+        
+        @keyframes spinAnim {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(1080deg); } /* 3 tours */
+        }
+        .spinning {
+            animation: spinAnim 3s cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+        }
+
+        #event-result {
+            font-size: 2rem;
+            color: var(--gold);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        #event-result.show { opacity: 1; transform: translateY(0); }
+        .sira-note {
+            margin-top: 15px;
+            color: #ccc;
+            font-style: italic;
+            max-width: 80%;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        /* RESPONSIVE MOBILE */
+        @media (max-width: 768px) {
+            #player-top { top: 10px; }
+            #player-left, #player-right { top: 10px; width: 30%; transform: none; }
+            #player-left { left: 10px; }
+            #player-right { right: 10px; }
+            
+            /* Cacher les mains adverses sur mobile pour gain de place, ou les réduire */
+            .hand.opponent { transform: scale(0.6); margin-top: -10px; }
+            
+            #center-table { transform: translate(-50%, -60%); } /* Remonter un peu la table */
+            
+            .sira-title { font-size: 2rem; }
+            #player-user { bottom: 10px; width: 100%; }
+        }
     </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react/": "https://aistudiocdn.com/react@^19.2.1/",
-    "react": "https://aistudiocdn.com/react@^19.2.1",
-    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
-    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.25",
-    "clsx": "https://aistudiocdn.com/clsx@^2.1.1",
-    "canvas-confetti": "https://aistudiocdn.com/canvas-confetti@^1.9.4"
-  }
-}
-</script>
 </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<body>
+
+    <div id="dashboard">
+        <div class="sira-header">
+            <h1 class="sira-title">Sira Academy</h1>
+            <div class="sira-subtitle">Programme Annuel - Année 1</div>
+        </div>
+        <div class="module-card">
+            <span class="module-tag">Module Actif</span>
+            <h2 style="color: var(--gold);">L'Arabie Pré-Islamique</h2>
+            <p style="color: #ddd; line-height: 1.6;">
+                Plongez au cœur des tensions tribales de la Mecque. 
+                Comprenez comment les alliances (Hilf) et les conflits façonnaient la société 
+                avant la Révélation.
+            </p>
+            <div style="margin: 20px 0; border-top: 1px solid rgba(255,255,255,0.2); padding-top:10px;">
+                <strong>Objectif :</strong> Survivre aux Razzias et gérer vos alliances.
+            </div>
+            <button class="start-btn" onclick="startGame()">LANCER LA SIMULATION</button>
+        </div>
+    </div>
+
+    <div id="game-board">
+        <div id="player-top" class="player-area">
+            <div class="avatar-circle" style="border-color: var(--red-hashim); color: var(--red-hashim);">H</div>
+            <div class="player-name">Banu Hashim</div>
+            <div class="hand opponent" id="hand-top"></div> </div>
+
+        <div id="player-left" class="player-area">
+            <div class="avatar-circle" style="border-color: var(--yellow-zuhra); color: var(--yellow-zuhra);">Z</div>
+            <div class="player-name">Banu Zuhra</div>
+            <div class="hand opponent" id="hand-left"></div>
+        </div>
+
+        <div id="player-right" class="player-area">
+            <div class="avatar-circle" style="border-color: var(--blue-umayya); color: var(--blue-umayya);">U</div>
+            <div class="player-name">Banu Umayya</div>
+            <div class="hand opponent" id="hand-right"></div>
+        </div>
+
+        <div id="center-table">
+            <div class="discard-pile">
+                <div id="discard-card-visual"></div> <div class="label-pile">Défausse</div>
+            </div>
+            <div class="deck-pile">
+                <div class="card back"></div>
+                <div class="label-pile">Pioche</div>
+            </div>
+        </div>
+
+        <div id="player-user" class="player-area">
+            <div class="hand" id="hand-user"></div>
+            <div class="player-name" style="margin-top:10px;">VOUS (Banu Makhzum)</div>
+        </div>
+    </div>
+
+    <div id="wheel-overlay">
+        <h2 style="color:white; margin-bottom: 20px;">LE DESTIN TOURNE...</h2>
+        <div class="wheel-container">
+            <div class="wheel-pointer"></div>
+            <div id="the-wheel"></div>
+        </div>
+        <div id="event-result">
+            <div id="event-title" style="font-weight:bold;">LA FAMINE</div>
+            <div id="event-desc" style="font-size:1.2rem; color:white;">Défaussez votre plus forte carte !</div>
+            <div class="sira-note">"La vie dans le désert était précaire, une mauvaise saison pouvait tout changer."</div>
+            <button class="start-btn" style="padding: 10px 30px; font-size:1rem;" onclick="closeWheel()">CONTINUER</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- LOGIQUE DU JEU (SIMPLIFIÉE POUR PROTOTYPE) --- */
+        
+        const colors = ['red', 'blue', 'green', 'yellow'];
+        const values = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '⚔️', 'Ø', '🔄']; // ⚔️=Razzia, Ø=Interdit
+        
+        let deck = [];
+        let discardPile = [];
+        let players = {
+            user: [],   // Makhzum
+            top: [],    // Hashim
+            left: [],   // Zuhra
+            right: []   // Umayya
+        };
+        let cardsPlayedCount = 0; // Compteur pour la roue
+
+        // Initialisation
+        function initGame() {
+            createDeck();
+            shuffleDeck();
+            dealCards();
+            // Première carte défausse
+            discardPile.push(deck.pop());
+            updateUI();
+        }
+
+        function createDeck() {
+            deck = [];
+            colors.forEach(c => {
+                values.forEach(v => {
+                    deck.push({ color: c, value: v });
+                });
+            });
+            // Ajout cartes noires (Pacte)
+            deck.push({ color: 'special', value: '🤝' });
+            deck.push({ color: 'special', value: '🤝' });
+        }
+
+        function shuffleDeck() {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+        }
+
+        function dealCards() {
+            for(let i=0; i<7; i++) {
+                players.user.push(deck.pop());
+                players.top.push(deck.pop());
+                players.left.push(deck.pop());
+                players.right.push(deck.pop());
+            }
+        }
+
+        // Démarrage depuis le Dashboard
+        function startGame() {
+            document.getElementById('dashboard').classList.add('hidden');
+            initGame();
+        }
+
+        // Mise à jour de l'affichage
+        function updateUI() {
+            // Afficher Défausse
+            const topCard = discardPile[discardPile.length - 1];
+            const discardDiv = document.getElementById('discard-card-visual');
+            discardDiv.innerHTML = createCardHTML(topCard, false);
+
+            // Afficher Main Joueur
+            const userHandDiv = document.getElementById('hand-user');
+            userHandDiv.innerHTML = '';
+            players.user.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.innerHTML = createCardHTML(card, false);
+                cardEl.firstChild.onclick = () => playCard(index); // Clic pour jouer
+                userHandDiv.appendChild(cardEl.firstChild);
+            });
+
+            // Afficher Mains Adversaires (Dos de carte)
+            updateOpponentHand('hand-top', players.top.length);
+            updateOpponentHand('hand-left', players.left.length);
+            updateOpponentHand('hand-right', players.right.length);
+        }
+
+        function createCardHTML(card, isBack) {
+            if (isBack) return `<div class="card back"></div>`;
+            return `<div class="card" data-color="${card.color}">
+                        <span style="font-size:2rem;">${card.value}</span>
+                    </div>`;
+        }
+
+        function updateOpponentHand(elementId, count) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            for(let i=0; i<count; i++) {
+                container.innerHTML += `<div class="card back"></div>`;
+            }
+        }
+
+        // Action Joueur
+        function playCard(index) {
+            const card = players.user[index];
+            const topCard = discardPile[discardPile.length - 1];
+
+            // Validation simple (Même couleur ou même valeur ou Spécial)
+            if (card.color === topCard.color || card.value === topCard.value || card.color === 'special' || topCard.color === 'special') {
+                // Jouer la carte
+                discardPile.push(card);
+                players.user.splice(index, 1);
+                
+                // Incrémenter compteur ROUE
+                incrementTurn();
+
+                updateUI();
+
+                // Tour des IA (Simulation rapide)
+                if(players.user.length > 0) setTimeout(playAI, 1000);
+            } else {
+                alert("Impossible de jouer cette carte !");
+            }
+        }
+
+        function playAI() {
+            // IA basique : un adversaire joue une carte au hasard pour l'illusion
+            // (Dans le vrai jeu complet, on coderait une vraie IA)
+            // Ici on simule juste que les autres jouent pour ne pas bloquer
+            console.log("Les adversaires jouent...");
+            // On fait piocher ou jouer fictivement pour l'exemple visuel
+            updateUI();
+        }
+
+        // --- GESTION ROUE DE LA FORTUNE ---
+        function incrementTurn() {
+            cardsPlayedCount++;
+            if (cardsPlayedCount % 5 === 0) {
+                setTimeout(triggerWheelEvent, 500); // Déclenchement
+            }
+        }
+
+        function triggerWheelEvent() {
+            const overlay = document.getElementById('wheel-overlay');
+            const wheel = document.getElementById('the-wheel');
+            const resultDiv = document.getElementById('event-result');
+            
+            // Reset
+            overlay.classList.add('active');
+            wheel.classList.remove('spinning');
+            resultDiv.classList.remove('show');
+            
+            // Animation
+            setTimeout(() => {
+                wheel.classList.add('spinning');
+            }, 100);
+
+            // Fin animation (3s après)
+            setTimeout(() => {
+                showEventResult();
+            }, 3100);
+        }
+
+        function showEventResult() {
+            const resultDiv = document.getElementById('event-result');
+            const titles = ["LA FAMINE", "LA TRÊVE SACRÉE", "CARAVANE D'ÉTÉ"];
+            const descs = [
+                "Défaussez votre plus forte carte !",
+                "Attaques interdites pour ce tour.",
+                "Échangez votre main avec le voisin !"
+            ];
+            const notes = [
+                "\"La disette frappait souvent, rendant les tribus vulnérables.\"",
+                "\"Durant les mois sacrés, le sang ne devait pas couler.\"",
+                "\"Le commerce réorganisait constamment les richesses.\""
+            ];
+
+            // Choix aléatoire
+            const rand = Math.floor(Math.random() * 3);
+            
+            document.getElementById('event-title').innerText = titles[rand];
+            document.getElementById('event-desc').innerText = descs[rand];
+            document.querySelector('.sira-note').innerText = notes[rand];
+
+            resultDiv.classList.add('show');
+        }
+
+        function closeWheel() {
+            document.getElementById('wheel-overlay').classList.remove('active');
+        }
+
+    </script>
+</body>
 </html>
