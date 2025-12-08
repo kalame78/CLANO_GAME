@@ -10,11 +10,11 @@
   },
   "dependencies": {
     "react": "^19.2.1",
-    "lucide-react": "^0.556.0",
-    "react-dom": "^19.2.1",
-    "framer-motion": "^12.23.25",
-    "clsx": "^2.1.1",
-    "canvas-confetti": "^1.9.4"
+    "lucide-react": "0.344.0",
+    "framer-motion": "10.16.4",
+    "clsx": "2.1.0",
+    "canvas-confetti": "1.9.2",
+    "react-dom": "^19.2.1"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
